@@ -68,4 +68,39 @@ Thus, do not start a run again and push at the same time.
 
 Put the text of this repository here, and each deviation from a rule above,
 with its reason ([the rule](documentation.md#the-template-text-and-the-repository-text)).
-The template has no text of its own.
+The text below is about the template itself. A repository made from it
+deletes the text, with the files that it names.
+
+### The template sync
+
+The template has one job that the repositories made from it do not have:
+`Template sync` (`.github/workflows/template-sync.yml`, estate ADR 0042).
+
+- `.template-sync.json` lists the files that the template owns, and the
+  repositories that take them. A repository takes an owned file as it is. A
+  repository that changes one on purpose names it in `keep`, with the reason.
+- Each week, the job compares each listed repository with the template. When
+  an owned file differs, it opens an issue and a pull request in that
+  repository, from the branch `chore/template-sync-<issue>`. When that pull
+  request is open, the job adds a commit to it. It never pushes to `main`. A
+  failure opens an issue with the label `scheduled-template-sync`.
+- The job runs as the GitHub App of the sync. The App can write contents,
+  issues and pull requests, and the operator installs it on the listed
+  repositories only. Its client ID is the variable `TEMPLATE_SYNC_CLIENT_ID`,
+  and its private key is the secret `TEMPLATE_SYNC_APP_KEY`.
+- A pull request that changes the list, the script or the workflow runs a dry
+  run, which needs no token.
+- `pipelines/repo-template` on Forgejo runs the same script with its own
+  list, from the commit in its `.core-sync`.
+
+Before you add a repository to the list, do a dry run of it, and read what
+the sync changes:
+
+```bash
+node scripts/template-sync.mjs --list .template-sync.json --repo Bimmiest/<name>
+```
+
+A change to an owned file gets to each listed repository as a pull request
+there, at the next run. A new module in `scripts/checks/` goes in `files` in
+the same change: a test fails when a listed module imports a module that is
+not listed.

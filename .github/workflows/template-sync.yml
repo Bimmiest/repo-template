@@ -1,0 +1,88 @@
+name: Template sync
+
+# Estate ADR 0042: each repository in .template-sync.json takes the files that
+# this template owns, through an issue and a pull request in that repository
+# (docs/template-sync.md). A pull request here runs a dry run, which needs no
+# token. The weekly run opens or updates the pull requests as the GitHub App
+# of the sync, which is installed on the listed repositories only. For the
+# template only: a repository made from it deletes this file.
+on:
+  schedule:
+    - cron: '47 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .template-sync.json
+      - scripts/template-sync.mjs
+      - .github/workflows/template-sync.yml
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: github.repository == 'Bimmiest/repo-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Dry run of each listed repository
+        if: github.event_name == 'pull_request'
+        run: node scripts/template-sync.mjs --list .template-sync.json
+
+      # The list is the one place that names the repositories, so the token
+      # takes its scope from it.
+      - name: The repositories of the list
+        if: github.event_name != 'pull_request'
+        id: list
+        run: |
+          names=$(node -e 'const l = JSON.parse(require("node:fs").readFileSync(".template-sync.json", "utf8")); console.log(Object.keys(l.repositories).map((n) => n.split("/")[1]).join(","))')
+          echo "repositories=$names" >> "$GITHUB_OUTPUT"
+
+      # The token can write contents, issues and pull requests, and only in the
+      # listed repositories. The App is installed on those repositories only.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        if: github.event_name != 'pull_request'
+        id: app
+        with:
+          client-id: ${{ vars.TEMPLATE_SYNC_CLIENT_ID }}
+          private-key: ${{ secrets.TEMPLATE_SYNC_APP_KEY }}
+          owner: Bimmiest
+          repositories: ${{ steps.list.outputs.repositories }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
+      - name: Open or update the pull requests
+        if: github.event_name != 'pull_request'
+        env:
+          TEMPLATE_SYNC_TOKEN: ${{ steps.app.outputs.token }}
+          GIT_AUTHOR_NAME: ${{ steps.app.outputs.app-slug }}[bot]
+          GIT_AUTHOR_EMAIL: ${{ steps.app.outputs.app-slug }}[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: ${{ steps.app.outputs.app-slug }}[bot]
+          GIT_COMMITTER_EMAIL: ${{ steps.app.outputs.app-slug }}[bot]@users.noreply.github.com
+        run: node scripts/template-sync.mjs --list .template-sync.json --apply
+
+  report:
+    needs: [sync]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: Bimmiest/shared-workflows/.github/actions/open-or-update-issue@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+        with:
+          label: scheduled-template-sync
+          title: The template sync failed
+          body: |
+            The weekly template sync could not open or update a pull request in a listed repository. The run log names the repository and the error.
+
+            Run: {run}
