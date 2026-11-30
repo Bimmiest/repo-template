@@ -188,13 +188,15 @@ async function syncOne({ list, template, sha, name, apply, token, user, trailers
     if (!apply) return;
     const title = `Take the template files of ${list.template} at ${sha.slice(0, 7)}`;
     const why = `${list.template} owns these files, and lists this repository in \`.template-sync.json\` (estate ADR 0042). A file that this repository changes on purpose goes in \`keep\` there, with the reason.`;
+    copy(template, checkout, found);
+    // --force: the template owns the file, so a .gitignore of the repository
+    // (for example one that ignores `.claude`) does not keep it out.
+    run(checkout, 'add', '--force', '--', ...found.map((f) => f.file));
+    // The issue comes after the files are staged, so a run that cannot stage them leaves no issue behind.
     const issue = open
       ? open.head.ref.slice(BRANCH.length)
       : String((await call('POST', `/repos/${name}/issues`, { title, body: `${why}\n\n${fileList(found)}` })).number);
     const branch = `${BRANCH}${issue}`;
-    if (!open) run(checkout, 'switch', '--quiet', '-c', branch);
-    copy(template, checkout, found);
-    run(checkout, 'add', '--', ...found.map((f) => f.file));
     const message = [title, `${why}\n\n${fileList(found)}`, `Closes #${issue}`, trailers.join('\n')]
       .filter(Boolean)
       .join('\n\n');
