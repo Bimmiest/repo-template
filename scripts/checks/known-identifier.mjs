@@ -15,11 +15,13 @@
  * adopts the check keeps them, and corrects them in its own time.
  *
  * An identifier is one word of letters, digits and `_`, with a `_` between
- * two letters or digits (`REGEX_CACHE_LIMIT`), or a capital letter after a
- * small letter or a digit (`safeRegex`, `RegexCache`). Thus `npm ci`,
+ * two letters or digits (REGEX_CACHE_LIMIT), or a capital letter after a
+ * small letter or a digit (safeRegex, RegexCache). Thus `npm ci`,
  * `true`, `URL` and `__dirname` are not identifiers. A span such as
- * `Cache.get()`, `cache.maxSize` or `parse(text)` is checked part by part,
+ * `Cache.get()`, "cache.maxSize" or `parse(text)` is checked part by part,
  * and only the parts that are identifiers: the arguments are not checked.
+ * The examples here have no backticks, because this file goes to each
+ * repository that the template syncs, where these names are in no file.
  * A span with other text in it (a space, a `/`, a `-`) is not a name.
  *
  * The index is each word of the code of each tracked text file after the
