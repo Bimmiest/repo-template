@@ -1,0 +1,36 @@
+{
+  "$comment": "Read by scripts/template-sync.mjs (estate ADR 0042, #93). `files` are the files that this template owns: each listed repository takes them as they are, through a pull request in that repository. A repository that changes one on purpose names it in `keep`, with the reason. Add a repository only after a dry run of it (docs/ci.md, \"The template sync\").",
+  "template": "Bimmiest/repo-template",
+  "git": "https://github.com",
+  "api": "https://api.github.com",
+  "files": [
+    ".claude/settings.json",
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
+    ".github/ISSUE_TEMPLATE/bug.yml",
+    ".github/ISSUE_TEMPLATE/decision.yml",
+    ".github/ISSUE_TEMPLATE/enhancement.yml",
+    ".github/ISSUE_TEMPLATE/tech-debt.yml",
+    "scripts/check-hook.mjs",
+    "scripts/check.mjs",
+    "scripts/checks/accepted-adr.mjs",
+    "scripts/checks/branch-name.mjs",
+    "scripts/checks/coverage-floor.mjs",
+    "scripts/checks/eslint-disable.mjs",
+    "scripts/checks/known-identifier.mjs",
+    "scripts/checks/run-expression.mjs",
+    "scripts/checks/uses-pin.mjs",
+    "scripts/checks/wasm-pair.mjs",
+    "scripts/checks/workflow-yaml.mjs",
+    "scripts/hooks-path.mjs"
+  ],
+  "repositories": {
+    "Bimmiest/propslab": {
+      "keep": {
+        ".github/ISSUE_TEMPLATE/bug.yml": "It asks for the version and the build of the app, and for the browser."
+      }
+    },
+    "Bimmiest/propslab-engine": {},
+    "Bimmiest/pcre2-wasm-utf16": {}
+  }
+}

@@ -22,6 +22,11 @@ the note at the top of the README.
    gh repo create Bimmiest/<name> --template Bimmiest/repo-template --public --clone
    ```
 
+   Then delete the files of the template sync, which are for the template
+   only: `.template-sync.json`, `.github/workflows/template-sync.yml`,
+   `scripts/template-sync.mjs` and `scripts/template-sync.test.mjs`. Delete
+   the text below `## In this repository` in `docs/ci.md` too.
+
 2. **Rename.** Each `new-repo` is the placeholder for the name of the
    repository. Replace each one. This command finds them:
 
