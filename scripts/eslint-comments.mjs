@@ -1,4 +1,4 @@
-// The two comment rules in CONTRIBUTING ("Code comments") that a tool can
+// The comment rules in docs/code-style.md ("Code comments") that a tool can
 // check. A local plugin, not a dependency: each rule is a few lines.
 import tseslint from 'typescript-eslint';
 
@@ -54,6 +54,42 @@ function lineCommentRuns(comments) {
   return runs;
 }
 
+/**
+ * Each block comment, and each run of `//` comments, as one block of text on
+ * one line. A block comment loses the `*` at the start of its lines, so a
+ * phrase that wraps to the next line is still one phrase.
+ */
+function commentBlocks(comments) {
+  const blocks = lineCommentRuns(comments).map((run) => ({ start: run.start, end: run.end, text: run.text }));
+  for (const comment of comments) {
+    if (comment.type === 'Block') {
+      blocks.push({ start: comment, end: comment, text: comment.value.replace(/^\s*\*/gm, '') });
+    }
+  }
+  return blocks.map((block) => ({ ...block, text: block.text.replace(/\s+/g, ' ') }));
+}
+
+/**
+ * The forms that tell the history of a change (rule 2). The list is narrow on
+ * purpose: "used to" alone also finds "the path used to pick the parser", and
+ * "no longer" alone also finds "a key that no longer has a value", and
+ * neither tells history.
+ */
+const HISTORY =
+  /\b(?:used to (?:be|sit|have)|sat at|previously|formerly|originally|changed to|before this change|was once)\b/i;
+
+/** An issue as written: `#123`, or `owner/repo#123`. The lookbehinds keep a URL path from reading as an issue. */
+const ISSUE = /(?<![\w./:-])[A-Za-z0-9][\w-]*\/[\w.-]+#\d+\b|(?<![\w/])#\d+\b/g;
+
+/** The issues that `text` cites, as written, with the number of citations of each. */
+function issueCitations(text) {
+  const counts = new Map();
+  for (const [cite] of text.matchAll(ISSUE)) {
+    counts.set(cite, (counts.get(cite) ?? 0) + 1);
+  }
+  return counts;
+}
+
 /** @type {import('eslint').ESLint.Plugin} */
 export default {
   rules: {
@@ -89,6 +125,53 @@ export default {
             for (const run of lineCommentRuns(context.sourceCode.getAllComments())) {
               if (isCode(run.text)) {
                 context.report({ loc: { start: run.start.loc.start, end: run.end.loc.end }, messageId: 'code' });
+              }
+            }
+          },
+        };
+      },
+    },
+    'no-history': {
+      meta: {
+        type: 'suggestion',
+        docs: { description: 'A comment is for the code as it is now: no history of a change.' },
+        messages: {
+          history:
+            'This comment tells history. Write it for the code as it is now, and link the issue or the ADR for the history.',
+        },
+        schema: [],
+      },
+      create(context) {
+        return {
+          Program() {
+            for (const block of commentBlocks(context.sourceCode.getAllComments())) {
+              if (HISTORY.test(block.text)) {
+                context.report({ loc: { start: block.start.loc.start, end: block.end.loc.end }, messageId: 'history' });
+              }
+            }
+          },
+        };
+      },
+    },
+    'issue-cited-once': {
+      meta: {
+        type: 'suggestion',
+        docs: { description: 'A comment block cites each issue once.' },
+        messages: { repeated: 'This comment cites {{issue}} {{count}} times. Cite it once.' },
+        schema: [],
+      },
+      create(context) {
+        return {
+          Program() {
+            for (const block of commentBlocks(context.sourceCode.getAllComments())) {
+              for (const [issue, count] of issueCitations(block.text)) {
+                if (count > 1) {
+                  context.report({
+                    loc: { start: block.start.loc.start, end: block.end.loc.end },
+                    messageId: 'repeated',
+                    data: { issue, count: String(count) },
+                  });
+                }
               }
             }
           },
