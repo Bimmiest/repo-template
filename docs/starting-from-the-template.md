@@ -25,7 +25,8 @@ the note at the top of the README.
    Then delete the files of the template sync, which are for the template
    only: `.template-sync.json`, `.github/workflows/template-sync.yml`,
    `scripts/template-sync.mjs` and `scripts/template-sync.test.mjs`. Delete
-   the text below `## In this repository` in `docs/ci.md` too.
+   the text below `## In this repository` in `docs/ci.md` too. Remove
+   `scheduled-template-sync` from `labels` in `.repo-settings.json`.
 
 2. **Rename.** Each `new-repo` is the placeholder for the name of the
    repository. Replace each one. This command finds them:
@@ -82,7 +83,7 @@ This table names only the files whose purpose the name does not make clear.
 | `.github/dependabot.yml` | Weekly updates, grouped, with a cooldown. Each ignore has its reason. |
 | `.audit-exceptions.json`, `.licence-allowlist.json`, `.gitleaks.toml`, `.trivyignore.yaml` | The files that the shared checks read. Each file tells you what an entry needs. |
 | `.docs-check.json` | The settings of the shared docs check: the line limit of the README, and the files that the STE word check reads |
-| `.repo-settings.json` | The required checks of `main`, and the exceptions to the settings checklist, each with its reason |
+| `.repo-settings.json` | The required checks of `main`, the labels that no issue form names, and the exceptions to the settings checklist, each with its reason |
 | `.git-blame-ignore-revs` | The commits that only change formatting, so that `git blame` ignores them |
 | `.npmrc`, `.nvmrc` | One exact Node version, which npm holds you to |
 | `docs/adr/` | The decisions, with an index that CI holds to the directory |

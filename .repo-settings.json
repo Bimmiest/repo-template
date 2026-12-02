@@ -1,5 +1,5 @@
 {
-  "$comment": "Read by shared-workflows' repo-settings-check, in settings.yml. requiredChecks are the checks that the ruleset on main must require by name. An exception names a setting and the reason that this repository differs, for example a private repository on the Free plan, which has no rulesets: { \"setting\": \"main.pull-request\", \"reason\": \"…\" }. An exception for a setting that is correct fails, so the list cannot rot.",
+  "$comment": "Read by shared-workflows' repo-settings-check, in settings.yml. requiredChecks are the checks that the ruleset on main must require by name. An exception names a setting and the reason that this repository differs, for example a private repository on the Free plan, which has no rulesets: { \"setting\": \"main.pull-request\", \"reason\": \"…\" }. An exception for a setting that is correct fails, so the list cannot rot. labels are the labels that no issue form names, and that the process or a workflow applies: each one must exist.",
   "requiredChecks": [
     "verify",
     "audit",
@@ -10,5 +10,6 @@
     "security / trivy",
     "CodeQL"
   ],
+  "labels": ["no-issue", "scheduled-settings", "scheduled-template-sync"],
   "exceptions": []
 }

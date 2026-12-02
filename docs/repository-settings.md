@@ -99,11 +99,19 @@ file.
 - **Labels.** The process uses `no-issue` and `decision`. The issue forms
   use `bug`, `enhancement` and `tech-debt`. A repository that adds the
   `changelog-check` of shared-workflows to `pr-hygiene.yml` also uses
-  `no-changelog`, which exempts a change that no user can see.
+  `no-changelog`, which exempts a change that no user can see. A scheduled
+  workflow that opens an issue when it fails uses a `scheduled-<name>`
+  label, for example `scheduled-settings` in `settings.yml`.
+
+  `repo-settings-check` fails for each label that does not exist. It reads
+  the `labels:` of each issue form, and the `labels` list in
+  `.repo-settings.json`. Put each label that no form names in that list:
+  the process labels and the labels of the workflows. Then create each label.
 
   ```bash
   gh label create no-issue --color ededed --description "Too small for an issue; exempt from PR hygiene's issue rules"
   gh label create decision --color 5319e7 --description "An open question; the ADR records the answer"
   gh label create no-changelog --color ededed --description "No user can see this change, so it needs no CHANGELOG entry"
   gh label create tech-debt --color fbca04 --description "Works now but must change later: a version move, a held dependency or a workaround to remove"
+  gh label create scheduled-settings --color ededed --description "Opened by a workflow"
   ```
