@@ -106,8 +106,19 @@ comments (2021).
     `CACHE_LIMIT` stays true when the value changes. A measurement goes in an
     ADR or in a test, and the comment links it.
 
-`npm run lint` finds the rules 8 and 9: code in a `//` comment, and a TODO,
-FIXME or XXX that has no issue (`scripts/eslint-comments.mjs`).
+`npm run lint` finds a part of the rules 2 and 7, and the rules 8 and 9
+(`scripts/eslint-comments.mjs`):
+
+- **Rule 2:** a comment that has a form that tells history: "used to be",
+  "used to sit", "used to have", "sat at", "previously", "formerly",
+  "originally", "changed to", "before this change" or "was once". The list is
+  short on purpose. "The path used to pick the parser" is not history, and
+  the lint does not report it.
+- **Rule 7:** a comment block that cites the same issue more than once.
+  `#123` and `owner/repo#123` are two issues, as written.
+- **Rule 8:** code in a `//` comment.
+- **Rule 9:** a TODO, FIXME or XXX that has no issue.
+
 `scripts/check.mjs` finds a part of the rules 11 and 12: a name between
 backticks that is in no source file ([the rule checks](ci.md#the-rule-checks)).
 A reviewer finds the other rules.
