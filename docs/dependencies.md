@@ -52,6 +52,12 @@ The rules for dependencies, and how to review an update. CONTRIBUTING.md has the
 - **Pin each action to a commit SHA**, with the version in a comment after
   it. Dependabot reads the comment and updates the SHA and the comment
   together. The owner of a tag can move it while a job holds a checkout.
+- **Dependabot also updates an action or a reusable workflow in a
+  subdirectory** (`owner/repo/path@<sha> # vX.Y.Z`), as each `uses:` of
+  shared-workflows is. The cooldown does not hold shared-workflows
+  (`cooldown.exclude`). Before that exclusion, the cooldown held each new
+  release for seven days, and a person moved the pins by hand first
+  (Bimmiest/repo-template#81).
 - **If the upstream of an action has no `vX.Y.Z` tag, pin the SHA of the
   branch head**, with the branch and the date in the comment:
   `@<sha> # <branch> branch, YYYY-MM-DD`. The date is the day that you read
