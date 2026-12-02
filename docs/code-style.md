@@ -88,7 +88,10 @@ comments (2021).
    `See docs/adr/NNNN-title.md.`
 3. **Each exported function, class, type and constant has a TSDoc comment**
    (`/** … */`). It says what the export does for the caller, and what it
-   promises. It does not say how.
+   promises. It does not say how. A comment that only repeats the name and
+   the types of the export breaks rule 1. State what the caller can rely on:
+   for example the units, the errors that the export throws, when it returns
+   `undefined`, and its side effects.
 4. **If a comment is difficult to write, make the code clearer first.** Then
    write the comment for the part that is still not clear.
 5. **Use the same quantity of comments as the file that you change.**
@@ -99,7 +102,10 @@ comments (2021).
 8. **Do not keep code in a comment.** Git keeps the old version.
 9. **A TODO names its issue:** `TODO(#123): what is not done.`
 10. **A shortcut with a known limit says so:**
-    `shortcut: <the limit>, <when to change it>.`
+    `shortcut: <the limit>, <when to change it>.` The "when" is a condition
+    that a reader can check: a size, a version, a date or an issue. A
+    shortcut that cannot name such a condition is debt. Write it as a
+    `TODO(#123)` with its issue (rule 9).
 11. **When your change makes a comment false, change the comment in the same
     commit.**
 12. **Name a constant, and do not repeat its value.** A comment that names
