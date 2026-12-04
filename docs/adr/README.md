@@ -67,6 +67,7 @@ to check when you change it.
 | [0006](0006-one-rule-script-three-callers-and-only-ci-enforces.md) | One rule script, three callers, and only CI enforces | Accepted |
 | [0007](0007-a-floor-that-falls-is-recorded-in-a-commit-trailer.md) | A floor that falls is recorded in a commit trailer | Accepted |
 | [0008](0008-the-estate-accepts-the-mpl-2-0-licence.md) | The estate accepts the MPL-2.0 licence | Accepted |
+| [0009](0009-a-comment-block-has-ten-lines-or-ends-with-a-pointer.md) | A comment block has ten lines, or ends with a pointer | Accepted |
 
 ## Numbers with no record
 

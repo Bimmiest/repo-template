@@ -19,6 +19,7 @@ function reports(code) {
             'comments/no-commented-out-code': 'error',
             'comments/no-history': 'error',
             'comments/issue-cited-once': 'error',
+            'comments/max-lines': 'error',
           },
         },
       ],
@@ -112,6 +113,31 @@ describe('comments/issue-cited-once', () => {
     '// https://github.com/a/b/issues/1#12 and https://github.com/a/b/issues/2#12',
     '// See docs/code-style.md#code-comments.',
   ])('passes %j', (c) => {
+    expect(reports(`${c}\nexport const a = 1;\n`)).toEqual([]);
+  });
+});
+
+describe('comments/max-lines', () => {
+  const lines = (n, prefix = '// ') => Array.from({ length: n }, (_, i) => `${prefix}Reason ${i + 1}.`);
+  const jsdoc = (body) => ['/**', ...body.map((line) => ` * ${line}`), ' */'].join('\n');
+
+  it.each([
+    ['eleven `//` lines', lines(11).join('\n')],
+    ['eleven lines of text in a block', jsdoc(lines(11, ''))],
+    ['a pointer that is not the last line', [...lines(10), '// See docs/adr/0001-x.md.', '// One more.'].join('\n')],
+    ['a last line that points outside docs/', [...lines(10), '// See https://example.com/reason.'].join('\n')],
+  ])('reports %s', (_, c) => {
+    expect(reports(`${c}\nexport const a = 1;\n`)).toEqual(['comments/max-lines']);
+  });
+
+  it.each([
+    ['ten `//` lines', lines(10).join('\n')],
+    ['ten lines of text, with blank lines between', jsdoc([...lines(5, ''), '', ...lines(5, '')])],
+    ['eleven lines that end with a pointer', [...lines(10), '// See docs/adr/0001-x.md.'].join('\n')],
+    ['a pointer to a section', jsdoc([...lines(10, ''), 'See docs/code-style.md#code-comments.'])],
+    ['a pointer in a URL', [...lines(10), '// See https://github.com/a/b/blob/main/docs/adr/0002-y.md'].join('\n')],
+    ['two blocks of ten lines', `${lines(10).join('\n')}\n\n${lines(10).join('\n')}`],
+  ])('passes %s', (_, c) => {
     expect(reports(`${c}\nexport const a = 1;\n`)).toEqual([]);
   });
 });

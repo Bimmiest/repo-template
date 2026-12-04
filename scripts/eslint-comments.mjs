@@ -81,6 +81,28 @@ const HISTORY =
 /** An issue as written: `#123`, or `owner/repo#123`. The lookbehinds keep a URL path from reading as an issue. */
 const ISSUE = /(?<![\w./:-])[A-Za-z0-9][\w-]*\/[\w.-]+#\d+\b|(?<![\w/])#\d+\b/g;
 
+/** The most lines of text in one comment block, unless it ends with a pointer. See docs/adr/0009-a-comment-block-has-ten-lines-or-ends-with-a-pointer.md. */
+const MAX_LINES = 10;
+
+/** A last line that sends the reader to the reason: `See docs/….md`, a section of it, or the same path in a URL. */
+const POINTER = /\bSee \S*docs\/\S+\.md(?:#[\w-]+)?\.?$/;
+
+/** Each block comment, and each run of `//` comments, with its lines of text: no bare `//`, `/**`, `*` or `*\/`. */
+function commentTextLines(comments) {
+  const runs = lineCommentRuns(comments).map((run) => ({ ...run, lines: run.text.split('\n') }));
+  const blocks = comments
+    .filter((comment) => comment.type === 'Block')
+    .map((comment) => ({
+      start: comment,
+      end: comment,
+      lines: comment.value.split('\n').map((line) => line.replace(/^\s*\*/, '')),
+    }));
+  return [...runs, ...blocks].map((block) => ({
+    ...block,
+    lines: block.lines.map((line) => line.trim()).filter(Boolean),
+  }));
+}
+
 /** The issues that `text` cites, as written, with the number of citations of each. */
 function issueCitations(text) {
   const counts = new Map();
@@ -172,6 +194,31 @@ export default {
                     data: { issue, count: String(count) },
                   });
                 }
+              }
+            }
+          },
+        };
+      },
+    },
+    'max-lines': {
+      meta: {
+        type: 'suggestion',
+        docs: { description: 'A comment block has at most ten lines of text, or ends with a pointer to docs/.' },
+        messages: {
+          long: 'This comment has {{count}} lines of text, more than {{max}}. Make it shorter, or move the reason to docs/ or an ADR and end the comment with `See docs/….md`.',
+        },
+        schema: [],
+      },
+      create(context) {
+        return {
+          Program() {
+            for (const block of commentTextLines(context.sourceCode.getAllComments())) {
+              if (block.lines.length > MAX_LINES && !POINTER.test(block.lines.at(-1))) {
+                context.report({
+                  loc: { start: block.start.loc.start, end: block.end.loc.end },
+                  messageId: 'long',
+                  data: { count: String(block.lines.length), max: String(MAX_LINES) },
+                });
               }
             }
           },

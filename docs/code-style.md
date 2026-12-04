@@ -111,8 +111,13 @@ comments (2021).
 12. **Name a constant, and do not repeat its value.** A comment that names
     `CACHE_LIMIT` stays true when the value changes. A measurement goes in an
     ADR or in a test, and the comment links it.
+13. **A comment block has a maximum of 10 lines of text.** Put a longer
+    reason in `docs/` or in an ADR, and end the block with a pointer to it:
+    `See docs/adr/NNNN-title.md.` When each function has a paragraph, a
+    reader cannot find the constraint that breaks the code
+    ([ADR 0009](adr/0009-a-comment-block-has-ten-lines-or-ends-with-a-pointer.md)).
 
-`npm run lint` finds a part of the rules 2 and 7, and the rules 8 and 9
+`npm run lint` finds a part of the rules 2 and 7, and the rules 8, 9 and 13
 (`scripts/eslint-comments.mjs`):
 
 - **Rule 2:** a comment that has a form that tells history: "used to be",
@@ -124,6 +129,10 @@ comments (2021).
   `#123` and `owner/repo#123` are two issues, as written.
 - **Rule 8:** code in a `//` comment.
 - **Rule 9:** a TODO, FIXME or XXX that has no issue.
+- **Rule 13:** a comment block that has more than 10 lines of text, when its
+  last line is not `See docs/….md`. A blank line, and a line with only `//`,
+  `/**`, `*` or `*/`, is not a line of text. A link in the middle of the
+  block does not count: the pointer is the last line.
 
 `scripts/check.mjs` finds a part of the rules 11 and 12: a name between
 backticks that is in no source file ([the rule checks](ci.md#the-rule-checks)).
