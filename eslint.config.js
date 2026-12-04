@@ -157,7 +157,8 @@ export default defineConfig([
   {
     // The comment rules in docs/code-style.md ("Code comments") that a tool
     // can check: a TODO names its issue, code is not kept in a comment, a
-    // comment tells no history, and a comment block cites an issue once.
+    // comment tells no history, a comment block cites an issue once, and a
+    // long block ends with a pointer to docs/.
     files: ['**/*.{ts,mts,js,mjs}'],
     plugins: { comments },
     rules: {
@@ -165,6 +166,7 @@ export default defineConfig([
       'comments/no-commented-out-code': 'error',
       'comments/no-history': 'error',
       'comments/issue-cited-once': 'error',
+      'comments/max-lines': 'error',
     },
   },
   {
