@@ -118,14 +118,20 @@ describe('readWorkflow', () => {
 });
 
 describe('isWorkflowFile', () => {
-  it.each(['.github/workflows/ci.yml', '.github/actions/x/action.yaml'])('takes %s', (file) => {
-    expect(isWorkflowFile(file)).toBe(true);
-  });
-
-  it.each(['.github/dependabot.yml', 'ci.yml', 'docs/.github/workflows/ci.yml', '.github/workflows/README.md'])(
-    'leaves %s',
+  it.each(['.github/workflows/ci.yml', '.github/actions/x/action.yaml', '.forgejo/workflows/ci.yml'])(
+    'takes %s',
     (file) => {
-      expect(isWorkflowFile(file)).toBe(false);
+      expect(isWorkflowFile(file)).toBe(true);
     },
   );
+
+  it.each([
+    '.github/dependabot.yml',
+    'ci.yml',
+    'docs/.github/workflows/ci.yml',
+    '.github/workflows/README.md',
+    '.forgejo/ISSUE_TEMPLATE/bug.yml',
+  ])('leaves %s', (file) => {
+    expect(isWorkflowFile(file)).toBe(false);
+  });
 });
