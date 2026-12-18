@@ -10,6 +10,7 @@ describe('uses-pin', () => {
     [`actions/checkout@${SHA}`, '# v7.0.1'],
     [`owner/repo/.github/workflows/x.yml@${SHA}`, '# v1.11.0'],
     [`owner/repo/path@${SHA}`, '# v1.2.3 # zizmor: ignore[x]'],
+    [`https://forge.example/owner/repo/path@${SHA}`, '# v1.2.3'],
     ['./.github/actions/docs-check', '# zizmor: ignore[self-repository]'],
     ['./.github/workflows/mutation.yml', null],
     [`Azure/static-web-apps-deploy@${SHA}`, '# v1 branch, 2024-09-11'],
