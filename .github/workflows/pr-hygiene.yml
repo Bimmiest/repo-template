@@ -46,4 +46,4 @@ jobs:
       # pin or the inputs below is what review looks at on a pull request that
       # touches `.github/workflows/`. The rules themselves are the action's,
       # pinned by sha; `dependabot[bot]` is exempt by author.
-      - uses: Bimmiest/shared-workflows/.github/actions/pr-hygiene@2c0f8a03a07b393323e696315f0cebe4341aeba7 # v2.0.1
+      - uses: Bimmiest/shared-workflows/.github/actions/pr-hygiene@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
