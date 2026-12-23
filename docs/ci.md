@@ -74,7 +74,8 @@ deletes the text, with the files that it names.
 ### The template sync
 
 The template has one job that the repositories made from it do not have:
-`Template sync` (`.github/workflows/template-sync.yml`, estate ADR 0042).
+`Template sync` (`.github/workflows/template-sync.yml`). Before it, a person
+copied the files by hand, and the copies did not stay the same.
 
 - `.template-sync.json` lists the files that the template owns, and the
   repositories that take them. A repository takes an owned file as it is. A

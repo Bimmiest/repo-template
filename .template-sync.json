@@ -1,5 +1,5 @@
 {
-  "$comment": "Read by scripts/template-sync.mjs (estate ADR 0042, #93). `files` are the files that this template owns: each listed repository takes them as they are, through a pull request in that repository. A repository that changes one on purpose names it in `keep`, with the reason. Add a repository only after a dry run of it (docs/ci.md, \"The template sync\").",
+  "$comment": "Read by scripts/template-sync.mjs (#93). `files` are the files that this template owns: each listed repository takes them as they are, through a pull request in that repository. A repository that changes one on purpose names it in `keep`, with the reason. Add a repository only after a dry run of it (docs/ci.md, \"The template sync\").",
   "template": "Bimmiest/repo-template",
   "git": "https://github.com",
   "api": "https://api.github.com",

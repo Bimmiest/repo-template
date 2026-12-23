@@ -5,10 +5,10 @@ type: reference
 # The baseline standard
 
 This is the minimum that each repository on GitHub and on Forgejo must have,
-and what each new repository starts with (estate ADR 0016). It is the same on
-each forge, and for each language. A repository takes the core set, and the
-layer of each stack that it has. The last section lists what is different on
-each forge.
+and what each new repository starts with. It is the same on each forge, and
+for each language, so that a person learns one set of rules. A repository
+takes the core set, and the layer of each stack that it has. The last section
+lists what is different on each forge.
 
 This template is the core set, the GitHub wiring and the `node-ts` layer. The
 Forgejo template has the same core files, with the Forgejo wiring. Each week, a
@@ -37,10 +37,10 @@ Each repository has all of the core set, whatever its stack.
 The forge folder is `.github/` on GitHub and `.forgejo/` on Forgejo. The line
 limits and the classes of each file are in [documentation.md](documentation.md).
 
-A procedure that a person runs by hand to operate the repository is a
-runbook: a page in `docs/runbooks/` with `type: runbook` and five sections
-(estate ADR 0040, [documentation.md](documentation.md#where-each-text-goes)).
-A repository with no such procedure has no runbook.
+A procedure that a person runs by hand to operate the repository is a runbook:
+a page in `docs/runbooks/` with `type: runbook` and five sections
+([documentation.md](documentation.md#where-each-text-goes)). A repository with
+no such procedure has no runbook.
 
 ### Checks
 
@@ -74,22 +74,26 @@ comment, or a digest with no tag, stays where it is until a person moves it.
 
 An update bot opens a pull request for each version bump:
 
-- It holds back a new version for 7 days. A security fix is not held back.
-  A release of the estate's own repositories is not held either. The hold
-  lets other users find a bad upstream release first. Nobody else uses these
-  releases, and the estate's CI makes them from reviewed pull requests, so
-  the hold only delays them.
+- It holds back a new version for 7 days. A security fix is not held back. A
+  release of our own repositories is not held either. The hold lets other
+  users find a bad upstream release first. Nobody else uses these releases,
+  and our CI makes them from reviewed pull requests, so the hold only delays
+  them.
 - Minor and patch updates land as one pull request. A major update arrives
   alone, because a major update is where a fix can be a regression.
 - All workflow-action updates land as one pull request. The actions of
   `shared-workflows` land in a pull request of their own, because a major
   release of them can need a change in the consumer first.
-- Nothing merges by itself, except the exceptions that estate ADR 0019 names.
+- Nothing merges by itself, with one exception on Forgejo: a patch or digest
+  bump of the base image, in a repository that only builds images. It merges
+  when the checks are green. A bad patch release must not get to a live
+  service with no review, and an image gets to one only through a pin that
+  has its own pull request.
 
 ### Merging
 
 - Each repository merges by squash only. The squash body is the commit
-  messages of the branch, and the branch is deleted on merge (estate ADR 0017).
+  messages of the branch, and the branch is deleted on merge.
   So the commit bodies are the record on `main`.
 - `main` is protected. A change arrives by pull request, and the required
   checks must pass. Nobody can bypass the protection.
@@ -97,10 +101,10 @@ An update bot opens a pull request for each version bump:
 ### Branches
 
 A branch is `<type>/<short-description>-<issue-number>`. The type is one of
-`feature`, `fix`, `refactor`, `docs`, `ci` and `chore` (estate ADR 0022). The
-pull request links an issue in the same repository: an issue in a different
-repository does not count. A change that is too small for an issue gets the
-`no-issue` label.
+`feature`, `fix`, `refactor`, `docs`, `ci` and `chore`. Each repository uses
+this list, because one check reads it on both forges. The pull request links
+an issue in the same repository: an issue in a different repository does not
+count. A change that is too small for an issue gets the `no-issue` label.
 
 A branch that a tool names gets no type. Its author is exempt instead, as
 `dependabot[bot]` is on GitHub.
@@ -113,13 +117,15 @@ repository pins it, or it ships releases to the people who run it. It keeps a
 
 For each other repository, the commit SHA is the release. What is live is the
 commit that `main` is at, or the digest of the image. Its README says so in
-one line, and has no `CHANGELOG.md` (estate ADR 0024).
+one line, and it has no `CHANGELOG.md`. There, a tag marks a version that
+nobody chooses, and a changelog repeats the commit bodies on `main`.
 
 ## The stack layers
 
 A repository takes the layer of each stack that it has. A `container-image`,
 `gitops-config` or `docs-only` repository takes the core set and its stack
-layer, but not the documentation layer (estate ADR 0021).
+layer, but not the documentation layer. These repositories hold a few files
+each, and nobody reads six topic files about them.
 
 ### Documentation
 
@@ -161,8 +167,9 @@ This template has the full layer:
   `.terraform.lock.hcl` is committed.
 - ansible-lint and shellcheck fail the job. A finding is not only a warning.
 - Each week, a drift check compares the live state with `main`, and a
-  scheduled apply applies `main` again (estate ADR 0019). A repository whose
-  bad apply can strand its own runner applies only by hand.
+  scheduled apply applies `main` again. Without it, a fault in the apply stays
+  hidden until the next change. A repository whose bad apply can strand its
+  own runner applies only by hand.
 
 ### `container-image`
 
@@ -173,7 +180,8 @@ This template has the full layer:
 ### `gitops-config`
 
 - `main` is protected, and a validation job for the config is a required
-  check (estate ADR 0018). A merge deploys at once.
+  check. A merge deploys at once, so a check on the host alone finds a bad
+  config after the deploy.
 - The host validates or health-checks each sync, and rolls back a bad one.
 
 ### `docs-only`

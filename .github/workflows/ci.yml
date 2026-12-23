@@ -110,7 +110,7 @@ jobs:
       # The documentation properties that are facts rather than judgements:
       # every relative link resolves, the ADR index agrees with its directory.
       - name: Documentation links and the ADR index
-        uses: Bimmiest/shared-workflows/.github/actions/docs-check@202ebe665cbe42c558aa47f1486c5d32cb4624ae # v3.0.0
+        uses: Bimmiest/shared-workflows/.github/actions/docs-check@41417320a649ea0aaec20b72ecdcdb48567832bf # v3.1.0
 
       # .nvmrc is in the Node ranges of package.json, and on the major of
       # their lower bounds, so a move to the next major changes all three
