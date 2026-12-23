@@ -252,7 +252,7 @@ build: a tag starts nothing.
    and push the tag. The tag is a bookmark for people.
 
 If nobody picks a version of the repository, **the commit SHA is the
-release** ([standard](docs/standard.md#releases), estate ADR 0024). Then there
+release** ([standard](docs/standard.md#releases)). Then there
 are no version numbers, no tags and no CHANGELOG. `git log` is the record, and
 the `Upgrade-Note:` lines are the part for operators. Say so in one line of the
 README, and delete `CHANGELOG.md` in the same change.

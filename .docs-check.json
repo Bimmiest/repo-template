@@ -74,5 +74,15 @@
     "exclude": [
       "docs/adr/[0-9]*.md"
     ]
+  },
+  "adrCitations": {
+    "sources": [
+      "repo-template",
+      "template",
+      "shared-workflows"
+    ],
+    "refused": [
+      "estate"
+    ]
   }
 }

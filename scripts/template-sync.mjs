@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Keeps each listed repository in step with the template (#93, estate ADR
- * 0042). The list file names the repositories and the files that the template
+ * Keeps each listed repository in step with the template (#93). The
+ * list file names the repositories and the files that the template
  * owns: the files that a repository takes as they are. For each repository,
  * this script compares those files on its default branch with the template.
  * When one differs, it opens an issue and a pull request there, so that the
@@ -187,7 +187,7 @@ async function syncOne({ list, template, sha, name, apply, token, user, trailers
     for (const { file, kind } of found) log(`${name}: ${kind} ${file}`);
     if (!apply) return;
     const title = `Take the template files of ${list.template} at ${sha.slice(0, 7)}`;
-    const why = `${list.template} owns these files, and lists this repository in \`.template-sync.json\` (estate ADR 0042). A file that this repository changes on purpose goes in \`keep\` there, with the reason.`;
+    const why = `${list.template} owns these files, and lists this repository in \`.template-sync.json\`. A file that this repository changes on purpose goes in \`keep\` there, with the reason.`;
     copy(template, checkout, found);
     // --force: the template owns the file, so a .gitignore of the repository
     // (for example one that ignores `.claude`) does not keep it out.

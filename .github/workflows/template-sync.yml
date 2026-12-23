@@ -1,8 +1,8 @@
 name: Template sync
 
-# Estate ADR 0042: each repository in .template-sync.json takes the files that
+# Each repository in .template-sync.json takes the files that
 # this template owns, through an issue and a pull request in that repository
-# (docs/template-sync.md). A pull request here runs a dry run, which needs no
+# (docs/ci.md, "The template sync"). A pull request here runs a dry run, which needs no
 # token. The weekly run opens or updates the pull requests as the GitHub App
 # of the sync, which is installed on the listed repositories only. For the
 # template only: a repository made from it deletes this file.
