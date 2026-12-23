@@ -82,7 +82,9 @@
       "shared-workflows"
     ],
     "refused": [
-      "estate"
+      "estate",
+      "propslab-ent",
+      "propslab-sb"
     ]
   }
 }
