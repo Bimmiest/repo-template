@@ -46,12 +46,15 @@ no such procedure has no runbook.
 
 | Check | When it runs | It fails when |
 |---|---|---|
-| Secret scan | Each pull request, each push to `main`, and each week | gitleaks finds a secret. A pull request scans its own commits. The other runs scan the full history, because a removed secret is still in each clone |
-| File scan | Each pull request, each push to `main`, and each week | `trivy fs` finds a secret or a misconfiguration at `HIGH` or `CRITICAL`, or a vulnerability that has a fixed version |
+| Secret scan | Each pull request and each week | gitleaks finds a secret. A pull request scans its own commits. The weekly run scans the full history, because a removed secret is still in each clone |
+| File scan | Each pull request and each week | `trivy fs` finds a secret or a misconfiguration at `HIGH` or `CRITICAL`, or a vulnerability that has a fixed version |
 | Workflow lint | Each pull request | actionlint or zizmor finds a problem in a workflow |
 | Docs check | Each pull request | A relative link does not resolve, the ADR index does not agree with the records, or a file is over its line limit |
 | PR hygiene | Each pull request | The branch name or the issue link breaks the rule in [Branches](#branches) |
 | Settings check | Each week | The merge settings or the protection of `main` are not as [Merging](#merging) says |
+
+A repository can also run the two scans on each push to `main`. That run
+repeats what the pull request passed, so the standard does not ask for it.
 
 A weekly check that fails must tell a person. It opens or updates an issue, or
 it posts to the alerts channel. A red run that nobody sees is not a check.
