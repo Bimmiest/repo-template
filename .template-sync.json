@@ -31,6 +31,7 @@
       }
     },
     "Bimmiest/propslab-engine": {},
-    "Bimmiest/pcre2-wasm-utf16": {}
+    "Bimmiest/pcre2-wasm-utf16": {},
+    "Bimmiest/shared-components": {}
   }
 }
